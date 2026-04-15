@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
-use Illuminate\Http\Request;
 
 class BookingController extends Controller
 {
@@ -14,5 +13,25 @@ class BookingController extends Controller
         // Mengambil data booking beserta relasi user dan schedule
         $bookings = Booking::with(['user', 'schedule'])->latest()->get();
         return view('admin.bookings.index', compact('bookings'));
+    }
+
+     public function approve($id)
+    {
+        $booking = Booking::findOrFail($id);
+        $booking->status = 'approved';
+        $booking->payment_status = 'approved';
+        $booking->save();
+
+        return back();
+    }
+
+    public function reject($id)
+    {
+        $booking = Booking::findOrFail($id);
+        $booking->status = 'rejected';
+        $booking->payment_status = 'rejected';
+        $booking->save();
+
+        return back();
     }
 }
