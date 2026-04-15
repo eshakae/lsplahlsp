@@ -2,52 +2,28 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Controller;
 use App\Models\Booking;
-use App\Models\Schedule;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class BookingController extends Controller
 {
-    // Menampilkan halaman detail sebelum memesan
-    public function show($id)
+    public function approve($id)
     {
-        $schedule = Schedule::findOrFail($id);
-        return view('user.booking_detail', compact('schedule'));
+        $booking = Booking::findOrFail($id);
+        $booking->status = 'approved';
+        $booking->payment_status = 'approved';
+        $booking->save();
+
+        return back();
     }
 
-    // Memproses pesanan ke database
-    public function store(Request $request, $id)
+    public function reject($id)
     {
-        $schedule = Schedule::findOrFail($id);
+        $booking = Booking::findOrFail($id);
+        $booking->status = 'rejected';
+        $booking->payment_status = 'rejected';
+        $booking->save();
 
-        // Hitung total harga
-        $total_price = $request->total_seats * $schedule->price;
-
-        // Simpan ke tabel Bookings
-        Booking::create([
-            'user_id' => Auth::id(),
-            'schedule_id' => $schedule->id,
-            'total_seats' => $request->total_seats,
-            'total_price' => $total_price,
-            'status' => 'Lunas'
-        ]);
-
-        // Kurangi stok di tabel schedules
-        $schedule->decrement('stock', $request->total_seats);
-
-        // Kembali ke dashboard
-        return redirect('/dashboard');
-    }
-
-    // Menampilkan riwayat pesanan user yang sedang login
-    public function history()
-    {
-        $orders = Booking::where('user_id', Auth::id())
-                        ->with('schedule') 
-                        ->latest()
-                        ->get();
-
-        return view('user.history', compact('orders'));
+        return back();
     }
 }

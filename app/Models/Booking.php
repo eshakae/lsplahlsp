@@ -13,7 +13,10 @@ class Booking extends Model
         'schedule_id',
         'total_seats',
         'total_price',
-        'status'
+        'status',
+        'payment_proof',
+        'payment_status',
+        'payment_method'
     ];
 
     public function schedule()

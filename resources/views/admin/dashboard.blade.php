@@ -38,7 +38,7 @@
                     <td>
                         <a href="/admin/schedules/edit/{{ $s->id }}">Edit</a> |
                         <a href="/admin/schedules/delete/{{ $s->id }}"
-                            onclick="return confirm('Hapus jadwal ini?')">Hapus</a>
+                           onclick="return confirm('Hapus jadwal ini?')">Hapus</a>
                     </td>
                 </tr>
             @endforeach
@@ -56,8 +56,8 @@
                 <th>Pesawat</th>
                 <th>Jumlah Kursi</th>
                 <th>Total Bayar</th>
-                <th>Status</th>
                 <th>Waktu Transaksi</th>
+                <th>Aksi</th>
             </tr>
         </thead>
         <tbody>
@@ -68,8 +68,15 @@
                     <td>{{ $b->schedule->plane_name }}</td>
                     <td>{{ $b->total_seats }}</td>
                     <td>Rp {{ number_format($b->total_price) }}</td>
-                    <td>{{ $b->status }}</td>
                     <td>{{ $b->created_at->format('d/m/Y H:i') }}</td>
+                    <td>
+                        @if($b->payment_status == 'pending')
+                            <a href="/admin/bookings/approve/{{ $b->id }}">✅ Approve</a> |
+                            <a href="/admin/bookings/reject/{{ $b->id }}">❌ Reject</a>
+                        @else
+                            <span>{{ $b->payment_status }}</span>
+                        @endif
+                    </td>
                 </tr>
             @endforeach
         </tbody>
